@@ -87,3 +87,260 @@ function faqHtml() {
     </details>`).join('');
 }
 
+/* -------------------------------- Beranda -------------------------------- */
+
+async function pageHome() {
+  view().innerHTML = `<div class="section" style="padding-top:26px"><div class="wrap">${skeletonGrid(4)}</div></div>`;
+  let d;
+  try { d = await API.get('/api/home'); }
+  catch (e) { return renderError(e); }
+
+  const s = d.settings || State.settings || {};
+  const stats = d.stats || {};
+  const heroImg = (d.banners && d.banners[0] && d.banners[0].image) || (d.featured[0] && d.featured[0].images[0]) || '';
+
+  view().innerHTML = `
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="fade-in">
+        <span class="eyebrow">⚡ ${esc(s.TAGLINE || 'Sablon DTF Premium')}</span>
+        <h1>Wujudkan desain <span>apa pun</span> jadi produk nyata.</h1>
+        <p class="hero-lead">Kaos, hoodie, tote bag, topi, stiker sampai merchandise usaha. Cetak mulai <b>1 pcs</b>,
+        warna tajam tahan 50x cuci, proses 1–3 hari, dan gratis konsultasi desain.</p>
+        <div class="hero-cta">
+          <a href="/katalog" class="btn btn-primary btn-lg" data-link>Belanja Produk →</a>
+          <a href="/custom" class="btn btn-ghost btn-lg" data-link>🎨 Order Custom</a>
+        </div>
+        <div class="hero-stats">
+          <div><div class="stat-num">${Fmt.num(stats.products || 0)}+</div><div class="stat-lbl">Varian produk</div></div>
+          <div><div class="stat-num">${Fmt.num(stats.sold || 0)}+</div><div class="stat-lbl">Pcs tercetak</div></div>
+          <div><div class="stat-num">${Fmt.num(stats.members || 0)}+</div><div class="stat-lbl">Pelanggan puas</div></div>
+          <div><div class="stat-num">${Fmt.num(stats.rating || 4.9, 1)} ★</div><div class="stat-lbl">Rating ulasan</div></div>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="hero-card"><img src="/${esc(heroImg)}" alt="Produk sablon" onerror="this.src='/img/placeholder.svg'"></div>
+        <div class="float-chip chip-1"><span class="ico" style="background:rgba(22,163,74,.13)">✓</span> Gratis konsultasi desain</div>
+        <div class="float-chip chip-2"><span class="ico" style="background:rgba(91,91,240,.13)">🚚</span> Kirim seluruh Indonesia</div>
+        <div class="float-chip chip-3"><span class="ico" style="background:rgba(245,158,11,.15)">⏱️</span> Proses 1–3 hari</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="strip">
+      ${stripItem('🎨', 'DTF Full Color', 'Gradasi & foto pun bisa')}
+      ${stripItem('🧵', 'Bahan Premium', 'Cotton combed 24s/30s')}
+      ${stripItem('💬', 'Fast Respon', 'Admin siaga 09.00–20.00')}
+      ${stripItem('🛡️', 'Garansi Cetak', 'Ulang gratis bila cacat')}
+    </div>
+  </div>`;
+
+  view().insertAdjacentHTML('beforeend', `
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><h2>Jelajahi kategori</h2><p>Temukan media cetak yang cocok untuk kebutuhan Anda.</p></div>
+        <a href="/katalog" class="link-more" data-link>Semua kategori →</a>
+      </div>
+      <div class="cat-strip">
+        ${(d.categories || []).map((c) => `
+          <a class="cat-pill card card-hover" href="/katalog?category=${esc(c.slug)}" data-link>
+            <span class="cat-ico">${esc(c.icon || '🏷️')}</span>
+            <b>${esc(c.name)}</b>
+            <span class="tiny muted">${Fmt.num(c.product_count || 0)} produk</span>
+          </a>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  ${(d.featured || []).length ? `
+  <section class="section" style="padding-top:12px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><h2>⭐ Produk unggulan</h2><p>Paling banyak dipilih pelanggan kami bulan ini.</p></div>
+        <a href="/katalog?sort=popular" class="link-more" data-link>Lihat semua →</a>
+      </div>
+      <div class="pgrid" id="featured-grid">${d.featured.map(productCard).join('')}</div>
+    </div>
+  </section>` : ''}
+
+  ${(d.newest || []).length ? `
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><h2>🆕 Terbaru masuk</h2><p>Koleksi dan layanan terbaru dari workshop kami.</p></div>
+      </div>
+      <div class="pgrid">${d.newest.slice(0, 4).map(productCard).join('')}</div>
+      <div class="center" style="margin-top:26px">
+        <a href="/katalog" class="btn btn-ghost" data-link>Lihat seluruh katalog →</a>
+      </div>
+    </div>
+  </section>` : ''}`);
+
+  view().insertAdjacentHTML('beforeend', `
+  ${(d.testimonials || []).length ? `
+  <section class="section" style="background:var(--surface)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><h2>💬 Kata mereka</h2><p>Ulasan asli dari pelanggan yang sudah Order.</p></div>
+      </div>
+      <div class="tgrid">
+        ${d.testimonials.slice(0, 6).map((t) => `
+          <div class="card tcard">
+            <div class="stars">${stars(t.rating)}</div>
+            <p class="tquote">“${esc(t.message)}”</p>
+            <div class="twho">
+              <span class="avatar" style="background:${colorFor(t.name)}">${esc(initials(t.name))}</span>
+              <div><b>${esc(t.name)}</b><span>${esc(t.product || 'Pelanggan')}</span></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </section>` : ''}
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><div><h2>🛠️ Cara Order</h2><p>Cuma 4 langkah, pesanan Anda sampai dengan aman.</p></div></div>
+      <div class="steps-grid">
+        ${[['1', 'Pilih & kirim desain', 'Lewat katalog atau form custom order.'],
+           ['2', 'Konfirmasi & bayar', 'Kami kirim rincian harga, transfer/QRIS.'],
+           ['3', 'Kami cetak', 'DTF, press, quality control, packing.'],
+           ['4', 'Paket dikirim', 'Resi dikirim, lacak dari halaman Lacak.']]
+          .map(([n, t, s]) => `<div class="card card-pad step-card">
+            <span class="step-n">${n}</span><b>${esc(t)}</b><p class="muted tiny" style="margin:0">${esc(s)}</p></div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2>Punya ide desain? Wujudkan bareng kami.</h2>
+          <p>Kirim referensi, tim kami bantu sesuaikan dengan media cetak terbaik & budget Anda.</p>
+        </div>
+        <div class="col">
+          <a href="/custom" class="btn btn-lg" data-link>🎨 Mulai Custom Order</a>
+          <a href="${esc(waLink(s.WHATSAPP, 'Halo admin, saya mau tanya soal sablon custom.'))}" target="_blank" rel="noopener" class="btn btn-lg btn-dark">💬 Konsultasi WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>`);
+
+  bindInternalLinks();
+  bindAddToCart();
+}
+
+function stripItem(ico, title, sub) {
+  return `<div class="card strip-item"><span class="strip-ico">${ico}</span>
+    <div><b>${esc(title)}</b><span>${esc(sub)}</span></div></div>`;
+}
+
+/* -------------------------------- Katalog -------------------------------- */
+
+const CatState = { search: '', category: '', sort: 'new', min: '', max: '', stock: false, page: 1, per: 12 };
+
+async function pageKatalog(query = {}) {
+  CatState.search = query.search || '';
+  CatState.category = query.category || '';
+  CatState.sort = query.sort || 'new';
+  CatState.min = query.min || '';
+  CatState.max = query.max || '';
+  CatState.stock = query.stock === '1';
+  CatState.page = Math.max(1, parseInt(query.page, 10) || 1);
+
+  view().innerHTML = `
+    <div class="page-head"><div class="wrap">
+      <h1>Katalog Produk</h1>
+      <p>Semua produk siap cetak. Pakai filter untuk mempersempit pencarian.</p>
+    </div></div>
+    <div class="section" style="padding-top:26px"><div class="wrap">
+      <div class="cat-layout">
+        <aside class="card filters" id="filters">${skeletonRows(5)}</aside>
+        <div>
+          <div class="toolbar">
+            <div class="search-box">
+              <span class="sic">🔍</span>
+              <input class="input" id="k-search" placeholder="Cari kaos, hoodie, tote bag…" value="${esc(CatState.search)}">
+            </div>
+            <select class="select" id="k-sort" style="width:auto">
+              ${[['new', 'Terbaru'], ['popular', 'Terlaris'], ['price_low', 'Harga terendah'],
+                 ['price_high', 'Harga tertinggi'], ['rating', 'Rating tertinggi'], ['name', 'Nama A-Z']]
+                .map(([v, l]) => `<option value="${v}" ${CatState.sort === v ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+            <button class="btn btn-ghost btn-sm" id="k-mobile-filter" style="display:none">⚙ Filter</button>
+          </div>
+          <div id="k-results">${skeletonGrid(8)}</div>
+        </div>
+      </div>
+    </div></div>`;
+
+  await loadFilters();
+  await loadResults();
+  bindCatalogControls();
+}
+
+async function loadFilters() {
+  let cats = [];
+  try { cats = (await API.get('/api/categories')).items; } catch (e) { /* abaikan */ }
+  $('#filters').innerHTML = `
+    <div class="filter-group">
+      <div class="filter-title">Kategori</div>
+      <div class="chip-list">
+        <button class="chip ${!CatState.category ? 'is-on' : ''}" data-cat="">🏷️ Semua Produk</button>
+        ${cats.map((c) => `
+          <button class="chip ${CatState.category === c.slug ? 'is-on' : ''}" data-cat="${esc(c.slug)}">
+            <span>${esc(c.icon || '🏷️')}</span> ${esc(c.name)}
+            <span class="cnt">${Fmt.num(c.product_count || 0)}</span>
+          </button>`).join('')}
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-title">Rentang Harga</div>
+      <div class="price-range">
+        <input class="input" type="number" id="f-min" placeholder="Min" min="0" step="5000" value="${esc(CatState.min)}">
+        <span class="muted">–</span>
+        <input class="input" type="number" id="f-max" placeholder="Max" min="0" step="5000" value="${esc(CatState.max)}">
+      </div>
+      <label class="check" style="margin-top:11px">
+        <input type="checkbox" id="f-stock" ${CatState.stock ? 'checked' : ''}> <span>Hanya yang tersedia</span>
+      </label>
+      <button class="btn btn-soft btn-sm btn-block" id="f-apply" style="margin-top:12px">Terapkan</button>
+    </div>
+    <div class="filter-group">
+      <div class="filter-title">Penawaran</div>
+      <button class="chip ${CatState.sort === 'price_low' ? 'is-on' : ''}" data-sort="price_low">💸 Paling murah dulu</button>
+      <button class="chip ${CatState.sort === 'popular' ? 'is-on' : ''}" data-sort="popular">🔥 Paling laris</button>
+      <button class="chip" id="f-reset">↺ Reset semua filter</button>
+    </div>`;
+
+  $$('#filters [data-cat]').forEach((b) => b.addEventListener('click', () => {
+    CatState.category = b.dataset.cat;
+    CatState.page = 1;
+    $$('#filters [data-cat]').forEach((x) => x.classList.toggle('is-on', x === b));
+    pushCatalogUrl();
+    loadResults();
+  }));
+  $$('#filters [data-sort]').forEach((b) => b.addEventListener('click', () => {
+    CatState.sort = b.dataset.sort; CatState.page = 1;
+    const sel = $('#k-sort'); if (sel) sel.value = CatState.sort;
+    pushCatalogUrl(); loadResults();
+  }));
+  $('#f-apply').addEventListener('click', () => {
+    CatState.min = $('#f-min').value; CatState.max = $('#f-max').value;
+    CatState.stock = $('#f-stock').checked; CatState.page = 1;
+    pushCatalogUrl(); loadResults();
+  });
+  $('#f-reset').addEventListener('click', () => {
+    Object.assign(CatState, { search: '', category: '', sort: 'new', min: '', max: '', stock: false, page: 1 });
+    const s = $('#k-search'); if (s) s.value = '';
+    pushCatalogUrl(); pageKatalog({});
+  });
+}
+
+
+
+
+
+
