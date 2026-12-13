@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#006e8f"/><stop offset="1" stop-color="#005879"/>
+  </linearGradient></defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+  <g opacity="0.14" fill="#ffffff">
+    <circle cx="90" cy="90" r="60"/><circle cx="520" cy="510" r="90"/>
+  </g>
+  <text x="300" y="292" font-family="Arial,Helvetica,sans-serif" font-size="62" font-weight="700"
+        fill="#ffffff" text-anchor="middle">DETAIL</text>
+  <text x="300" y="356" font-family="Arial,Helvetica,sans-serif" font-size="26"
+        fill="#ffffff" opacity="0.8" text-anchor="middle">KAOS INK · DTF PREMIUM</text>
+</svg>

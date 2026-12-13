@@ -1,0 +1,16 @@
+{
+  "name": "kaos-ink-web-to-print",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website UMKM Sablon (Toko + Dashboard Admin + Member + Pembukuan Keuangan). Zero-dependency: Node.js built-in http + node:sqlite.",
+  "main": "server/index.js",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "reset": "node server/index.js --reset",
+    "seed": "node server/index.js --seed-only"
+  },
+  "keywords": ["umkm", "sablon", "print-on-demand", "toko-online", "pembukuan", "dashboard-admin"],
+  "license": "MIT"
+}
