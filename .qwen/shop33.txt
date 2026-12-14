@@ -1,0 +1,1 @@
+      rating: money(get('SELECT COALESCE(AVG(rating),5) AS r FROM testimonials WHERE status = \'approved\'').r * 10) / 10
