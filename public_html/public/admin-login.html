@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Login Admin - PHUNK INK</title>
+<link rel="stylesheet" href="/css/style.css?v=3">
+<style>
+  .auth-wrap { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+  .auth-side { background: linear-gradient(135deg, #7c7cf7, #a78bfa); color: #fff; padding: 60px; display: flex; flex-direction: column; justify-content: center; }
+  .auth-main { display: flex; align-items: center; justify-content: center; padding: 40px; background: #1a1f2e; }
+  .auth-card { width: 100%; max-width: 400px; }
+  .auth-card h1 { font-size: 1.8rem; margin-bottom: 8px; }
+  .auth-card p { color: #a9b0c6; margin-bottom: 24px; }
+  .admin-badge { display: inline-block; background: rgba(124, 124, 247, 0.2); color: #7c7cf7; padding: 4px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; margin-bottom: 16px; }
+  @media (max-width: 768px) { .auth-side { display: none; } .auth-wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-side">
+    <h2 style="font-size: 2rem; margin-bottom: 16px;">🖨️ PHUNK INK</h2>
+    <h3 style="font-size: 1.5rem; margin-bottom: 16px;">Dashboard Admin</h3>
+    <p style="font-size: 1rem; line-height: 1.6; opacity: 0.9;">
+      Kelola toko, pesanan, produk, dan laporan keuangan dari satu tempat.
+    </p>
+    <ul style="list-style: none; padding: 0; margin-top: 24px;">
+      <li style="padding: 8px 0;">✓ Manajemen produk & stok</li>
+      <li style="padding: 8px 0;">✓ Konfirmasi pesanan & pembayaran</li>
+      <li style="padding: 8px 0;">✓ Laporan keuangan otomatis</li>
+      <li style="padding: 8px 0;">✓ Dashboard real-time</li>
+    </ul>
+  </div>
+  <div class="auth-main">
+    <div class="auth-card">
+      <span class="admin-badge">🔒 Akses Admin</span>
+      <h1>Login Admin</h1>
+      <p>Masuk untuk mengakses dashboard admin</p>
+      <form id="login-form">
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #e8eaf0;">Email</label>
+          <input type="email" name="email" required class="input" placeholder="admin@phunkink.id" style="width: 100%; padding: 12px; background: #252b3d; border: 1px solid #2d3548; color: #e8eaf0; border-radius: 8px;">
+        </div>
+        <div style="margin-bottom: 24px;">
+          <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #e8eaf0;">Password</label>
+          <input type="password" name="password" required class="input" placeholder="••••••••" style="width: 100%; padding: 12px; background: #252b3d; border: 1px solid #2d3548; color: #e8eaf0; border-radius: 8px;">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem;">Login ke Dashboard</button>
+        <div id="error-msg" style="margin-top: 16px; color: #ef4444; display: none;"></div>
+        <p style="margin-top: 24px; text-align: center; color: #6b7390; font-size: 0.9rem;">
+          Bukan admin? <a href="/masuk" style="color: #7c7cf7; text-decoration: none;">Login sebagai pelanggan</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="/js/core.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  await State.refresh();
+  
+  // Jika sudah login sebagai admin, redirect ke dashboard
+  if (State.user && State.user.role === 'admin') {
+    window.location.href = '/admin';
+    return;
+  }
+  
+  // Jika sudah login tapi bukan admin, tolak
+  if (State.user && State.user.role !== 'admin') {
+    alert('Anda tidak memiliki akses admin.');
+    window.location.href = '/';
+    return;
+  }
+  
+  const form = document.getElementById('login-form');
+  const errorMsg = document.getElementById('error-msg');
+  
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorMsg.style.display = 'none';
+    
+    const data = Object.fromEntries(new FormData(form));
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Memproses...';
+    
+    try {
+      const res = await API.post('/api/auth/login', data);
+      await State.refresh();
+      
+      if (State.user && State.user.role === 'admin') {
+        toast('Login berhasil! Selamat datang, ' + State.user.name, 'ok');
+        window.location.href = '/admin';
+      } else {
+        throw new Error('Akun ini bukan admin.');
+      }
+    } catch (err) {
+      errorMsg.textContent = err.message || 'Login gagal. Periksa email dan password.';
+      errorMsg.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Login ke Dashboard';
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -52,12 +52,13 @@ const PAGES = {
   '/keranjang': 'index.html',
   '/checkout': 'index.html',
   '/lacak': 'index.html',
-  '/masuk': 'index.html',
+  '/masuk': 'user-login.html',
   '/daftar': 'index.html',
   '/akun': 'index.html',
   '/pesanan': 'index.html',
   '/admin': 'admin.html',
-  '/admin/': 'admin.html'
+  '/admin/': 'admin.html',
+  '/admin/login': 'admin-login.html'
 };
 
 function sendPage(res, file) {
@@ -213,11 +214,11 @@ async function serveAssetOrPage(ctx) {
     return notFoundPage(ctx);
   }
 
-  // Halaman admin butuh role admin
-  if (p === '/admin' || p.startsWith('/admin/')) {
+  // Halaman admin butuh role admin (kecuali /admin/login)
+  if (p === '/admin' || (p.startsWith('/admin/') && p !== '/admin/login')) {
     if (!ctx.user || ctx.user.role !== 'admin') {
-      if (!ctx.user) return sendPage(ctx.res, 'index.html');
-      return redirect(ctx, '/?forbidden=1');
+      if (!ctx.user) return sendPage(ctx.res, 'admin-login.html');
+      return redirect(ctx, '/admin/login');
     }
     return sendPage(ctx.res, 'admin.html');
   }
