@@ -285,7 +285,7 @@ function start() {
     const url = `http://localhost:${cfg.PORT}`;
     const line = '-'.repeat(58);
     console.log('\n  +' + line + '+');
-    console.log('  |  KAOS INK - Website UMKM Sablon + Dashboard + Pembukuan');
+    console.log('  |  PHUNK INK - Website UMKM Sablon + Dashboard + Pembukuan');
     console.log('  +' + line + '+');
     console.log('  |  Toko     : ' + url);
     console.log('  |  Admin    : ' + url + '/admin');

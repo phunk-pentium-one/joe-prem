@@ -16,7 +16,7 @@ function renderFooter() {
   <div class="wrap">
     <div class="fgrid">
       <div>
-        <div class="fbrand"><span class="brand-mark">🖨</span> ${esc(s.NAMA_TOKO || 'Kaos Ink')}</div>
+        <div class="fbrand"><span class="brand-mark">🖨</span> ${esc(s.NAMA_TOKO || 'PHUNK INK')}</div>
         <p style="font-size:.9rem;line-height:1.7">${esc(s.TAGLINE || '')}</p>
         <div class="socials">
           ${s.SOCIAL_IG ? `<a href="https://instagram.com/${esc(String(s.SOCIAL_IG).replace(/^@/, ''))}" target="_blank" rel="noopener" title="Instagram">📸</a>` : ''}
@@ -49,7 +49,7 @@ function renderFooter() {
       </div>
     </div>
     <div class="fbottom">
-      <span>© ${new Date().getFullYear()} ${esc(s.NAMA_TOKO || 'Kaos Ink')}. Semua hak dilindungi.</span>
+      <span>© ${new Date().getFullYear()} ${esc(s.NAMA_TOKO || 'PHUNK INK')}. Semua hak dilindungi.</span>
       <span>Dibuat untuk UMKM Indonesia 🇮🇩</span>
     </div>
   </div>`;
@@ -241,7 +241,17 @@ function stripItem(ico, title, sub) {
 
 const CatState = { search: '', category: '', sort: 'new', min: '', max: '', stock: false, page: 1, per: 12 };
 
-async function pageKatalog(query = {}) {
+/** Baca query string halaman aktif menjadi objek sederhana */
+function queryParams() {
+  const out = {};
+  try {
+    new URLSearchParams(location.search).forEach((v, k) => { out[k] = v; });
+  } catch (e) { /* abaikan */ }
+  return out;
+}
+
+async function pageKatalog(query) {
+  if (!query || !Object.keys(query).length) query = queryParams();
   CatState.search = query.search || '';
   CatState.category = query.category || '';
   CatState.sort = query.sort || 'new';
@@ -339,7 +349,82 @@ async function loadFilters() {
   });
 }
 
+/** Update URL tanpa reload agar bisa di-bookmark / share */
+function pushCatalogUrl() {
+  const q = new URLSearchParams();
+  if (CatState.search) q.set('search', CatState.search);
+  if (CatState.category) q.set('category', CatState.category);
+  if (CatState.sort && CatState.sort !== 'new') q.set('sort', CatState.sort);
+  if (CatState.min) q.set('min', CatState.min);
+  if (CatState.max) q.set('max', CatState.max);
+  if (CatState.stock) q.set('stock', '1');
+  if (CatState.page > 1) q.set('page', CatState.page);
+  const qs = q.toString();
+  const url = '/katalog' + (qs ? '?' + qs : '');
+  history.replaceState({}, '', url);
+}
 
+/** Ambil produk dari API + render grid + pagination */
+async function loadResults() {
+  const host = $('#k-results');
+  if (!host) return;
+  host.innerHTML = skeletonGrid(8);
+  const q = new URLSearchParams();
+  if (CatState.search) q.set('search', CatState.search);
+  if (CatState.category) q.set('category', CatState.category);
+  if (CatState.sort) q.set('sort', CatState.sort);
+  if (CatState.min) q.set('min', CatState.min);
+  if (CatState.max) q.set('max', CatState.max);
+  if (CatState.stock) q.set('stock', '1');
+  q.set('page', CatState.page); q.set('per', CatState.per);
+  let data;
+  try { data = await API.get('/api/products?' + q.toString()); }
+  catch (e) { host.innerHTML = `<div class="card card-pad empty"><div class="big">⚠️</div><p>${esc(e.message)}</p></div>`; return; }
+  if (!data.items.length) {
+    host.innerHTML = `<div class="card card-pad empty"><div class="big">📭</div><h3>Tidak ada produk</h3><p class="muted">Coba ubah filter atau kata kunci pencarian.</p></div>`;
+    return;
+  }
+  host.innerHTML = `<div class="pgrid">${data.items.map(productCard).join('')}</div>${renderPagination(data.page, data.pages)}`;
+  bindAddToCart(host);
+  bindInternalLinks(host);
+  host.querySelectorAll('.page-btn').forEach((b) => b.addEventListener('click', () => {
+    CatState.page = Number(b.dataset.page); pushCatalogUrl(); loadResults();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+}
+
+function renderPagination(current, total) {
+  if (total <= 1) return '';
+  let html = '<div class="pagination">';
+  if (current > 1) html += `<button class="page-btn" data-page="${current - 1}">‹</button>`;
+  const start = Math.max(1, current - 2), end = Math.min(total, current + 2);
+  if (start > 1) html += `<button class="page-btn" data-page="1">1</button>${start > 2 ? '<span class="muted" style="padding:0 4px">…</span>' : ''}`;
+  for (let i = start; i <= end; i++) html += `<button class="page-btn ${i === current ? 'is-on' : ''}" data-page="${i}">${i}</button>`;
+  if (end < total) html += `${end < total - 1 ? '<span class="muted" style="padding:0 4px">…</span>' : ''}<button class="page-btn" data-page="${total}">${total}</button>`;
+  if (current < total) html += `<button class="page-btn" data-page="${current + 1}">›</button>`;
+  return html + '</div>';
+}
+
+/** Bind search & sort di toolbar katalog */
+function bindCatalogControls() {
+  const s = $('#k-search'), sort = $('#k-sort');
+  let timer;
+  if (s) s.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { CatState.search = s.value; CatState.page = 1; pushCatalogUrl(); loadResults(); }, 320);
+  });
+  if (sort) sort.addEventListener('change', () => {
+    CatState.sort = sort.value; CatState.page = 1; pushCatalogUrl(); loadResults();
+  });
+  const mf = $('#k-mobile-filter');
+  if (mf) {
+    mf.style.display = window.innerWidth <= 860 ? '' : 'none';
+    mf.addEventListener('click', () => {
+      const f = $('#filters');
+      f.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+}
 
 
 

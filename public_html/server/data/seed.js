@@ -53,7 +53,7 @@ function svgThumb(label, bg, fg = '#ffffff') {
   <text x="300" y="292" font-family="Arial,Helvetica,sans-serif" font-size="62" font-weight="700"
         fill="${fg}" text-anchor="middle">${esc}</text>
   <text x="300" y="356" font-family="Arial,Helvetica,sans-serif" font-size="26"
-        fill="${fg}" opacity="0.8" text-anchor="middle">KAOS INK · DTF PREMIUM</text>
+        fill="${fg}" opacity="0.8" text-anchor="middle">PHUNK INK · DTF PREMIUM</text>
 </svg>`;
 }
 
@@ -77,13 +77,13 @@ function writeThumb(filename, label, color) {
 
 function seedSettings() {
   const defaults = {
-    NAMA_TOKO: 'Kaos Ink',
+    NAMA_TOKO: 'PHUNK INK',
     TAGLINE: 'Sablon DTF Premium, Cetak Apa Saja',
     ALAMAT: 'Jl. Kreatif No. 27, Bandung, Jawa Barat 40123',
     TELEPON: '0812-3456-7890',
     WHATSAPP: '6281234567890',
-    EMAIL: 'halo@kaosink.id',
-    REKENING_BANK: 'BCA 1234567890 a.n. Kaos Ink',
+    EMAIL: 'halo@phunkink.id',
+    REKENING_BANK: 'BCA 1234567890 a.n. PHUNK INK',
     ONGKIR_RATA: '15000',
     DISKON_MEMBER: '5',
     FREE_SHIP_MIN: '500000',
@@ -95,9 +95,9 @@ function seedSettings() {
     INVOICE_PREFIX: 'INV',
     OPEN_HOURS: 'Senin-Sabtu, 09.00 - 20.00 WIB',
     CURRENCY: 'IDR',
-    SOCIAL_IG: 'kaosink.id',
-    SOCIAL_TIKTOK: '@kaosink.id',
-    SOCIAL_FB: 'Kaos Ink sablon',
+    SOCIAL_IG: 'phunkink.id',
+    SOCIAL_TIKTOK: '@phunkink.id',
+    SOCIAL_FB: 'PHUNK INK sablon',
     META_DESC: 'Sablon kaos DTF premium, custom kaos komunitas, merchandise usaha. Cetak 1 pcs pun bisa.',
     ANNOUNCEMENT: '🔥 Gratis ongkir se-Indonesia untuk belanja Rp500.000+ | Proses cepat 1-3 hari'
   };
@@ -187,7 +187,7 @@ function seedProducts() {
 
 const USERS = [
   {
-    name: 'Admin Kaos Ink', email: 'admin@kaosink.id', phone: '081234567890',
+    name: 'Admin PHUNK INK', email: 'admin@phunkink.id', phone: '081234567890',
     password: 'Admin123!', role: 'admin', city: 'Bandung',
     address: 'Jl. Kreatif No. 27, Bandung', points: 0
   },
@@ -256,7 +256,7 @@ function seedBanners() {
     { title: 'Order Partai Harga Grosir', sub: 'Mulai 24 pcs dapat potongan sampai 20% + gratis ongkir.', img: 'hero-party', link: '/custom', sort: 3 }
   ];
   for (const b of rows) {
-    const img = writeThumb(`banner-${b.img}.svg`, 'KAOS INK', b.img === 'hero-dtf' ? '#4f46e5' : b.img === 'hero-merch' ? '#db2777' : '#ea580c');
+    const img = writeThumb(`banner-${b.img}.svg`, 'PHUNK INK', b.img === 'hero-dtf' ? '#4f46e5' : b.img === 'hero-merch' ? '#db2777' : '#ea580c');
     run('INSERT INTO banners(title, subtitle, image, link, cta_label, sort, is_active, created_at) VALUES(?,?,?,?,?,?,1,?)',
       b.title, b.sub, img, b.link, 'Lihat Koleksi', b.sort, nowIso());
   }
@@ -498,7 +498,7 @@ function seedAll() {
   const total = Object.values(summary).reduce((s, n) => s + (Number(n) || 0), 0);
   if (total > 0) {
     console.log('[seed] data awal diisi:', JSON.stringify(summary));
-    console.log('[seed] akun admin  -> admin@kaosink.id / Admin123!');
+    console.log('[seed] akun admin  -> admin@phunkink.id / Admin123!');
     console.log('[seed] akun member -> budi@example.com / Member123!');
   }
   return summary;

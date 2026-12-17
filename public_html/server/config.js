@@ -51,13 +51,13 @@ module.exports = {
 
   /* Bisnis default (bisa diubah dari Dashboard > Pengaturan) */
   DEFAULTS: {
-    NAMA_TOKO: 'Kaos Ink',
+    NAMA_TOKO: 'PHUNK INK',
     TAGLINE: 'Sablon DTF Premium, Cetak Apa Saja',
     ALAMAT: 'Jl. Kreatif No. 27, Bandung, Jawa Barat 40123',
     TELEPON: '0812-3456-7890',
     WHATSAPP: '6281234567890',
     EMAIL: 'halo@kaosink.id',
-    REKENING_BANK: 'BCA 1234567890 a.n. Kaos Ink',
+    REKENING_BANK: 'BCA 1234567890 a.n. PHUNK INK',
     ONGKIR_RATA: 15000,
     DISKON_MEMBER: 5,           // %
     MIN_ORDER_CUSTOM: 1,
