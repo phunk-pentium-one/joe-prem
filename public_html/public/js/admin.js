@@ -1,11 +1,36 @@
 'use strict';
 // Admin Dashboard - PHUNK INK
-if (State.role !== 'admin') window.location.href = '/';
+
+// Initialize admin after state is loaded
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    await State.refresh();
+    
+    if (!State.user) {
+      // Not logged in
+      window.location.href = '/?redirect=/admin';
+      return;
+    }
+    
+    if (State.user.role !== 'admin') {
+      // Not admin
+      alert('Anda tidak memiliki akses ke dashboard admin.');
+      window.location.href = '/';
+      return;
+    }
+    
+    // User is admin, render the page
+    render();
+  } catch (err) {
+    console.error('Admin init error:', err);
+    window.location.href = '/?redirect=/admin';
+  }
+});
 
 function adminLayout(content, activeMenu = '') {
   return `<div class="admin-layout">
     <aside class="admin-sidebar">
-      <div class="admin-logo"><h2>🖨 PHUNK INK</h2><p>Admin Panel</p></div>
+      <div class="admin-logo"><h2>🖨️ PHUNK INK</h2><p>Admin Panel</p></div>
       <nav class="admin-nav">
         <a href="/admin" class="admin-nav-item ${activeMenu === 'dashboard' ? 'active' : ''}" data-link>📊 Dashboard</a>
         <a href="/admin/products" class="admin-nav-item ${activeMenu === 'products' ? 'active' : ''}" data-link>📦 Produk</a>
@@ -33,6 +58,9 @@ async function pageAdminDashboard() {
   $('#admin-root').innerHTML = adminLayout('<div class="loading">Memuat...</div>', 'dashboard');
   try {
     const data = await API.get('/api/admin/dashboard');
+    if (!data.ok) {
+      throw new Error(data.error || 'Gagal memuat dashboard');
+    }
     const kpi = data.kpi;
     $('#admin-title').textContent = 'Dashboard';
     $('.admin-content').innerHTML = `<div class="stats-grid">
@@ -43,7 +71,10 @@ async function pageAdminDashboard() {
     </div>
     <div class="card card-pad"><h3>Selamat datang di Dashboard Admin!</h3><p>Gunakan menu di samping untuk mengelola toko Anda.</p></div>`;
     bindInternalLinks();
-  } catch (err) { $('.admin-content').innerHTML = `<div class="alert alert-err">⚠️ ${esc(err.message)}</div>`; }
+  } catch (err) {
+    console.error('Dashboard error:', err);
+    $('.admin-content').innerHTML = `<div class="alert alert-err">⚠️ ${esc(err.message)}</div>`;
+  }
 }
 
 async function pageAdminProducts() {
@@ -146,6 +177,5 @@ function render() {
   route.handler();
 }
 
-document.addEventListener('DOMContentLoaded', render);
 window.addEventListener('popstate', render);
 
