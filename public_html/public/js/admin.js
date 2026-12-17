@@ -58,6 +58,9 @@ async function pageAdminDashboard() {
   $('#admin-root').innerHTML = adminLayout('<div class="loading">Memuat...</div>', 'dashboard');
   try {
     console.log('Fetching dashboard data...');
+    console.log('Current user:', State.user);
+    console.log('Current role:', State.role);
+    
     const data = await API.get('/api/admin/dashboard');
     console.log('Dashboard data received:', data);
     
@@ -77,12 +80,24 @@ async function pageAdminDashboard() {
     bindInternalLinks();
   } catch (err) {
     console.error('Dashboard error:', err);
-    const errorMsg = err.message || 'Gagal memuat dashboard. Pastikan Anda sudah login sebagai admin.';
+    console.error('Error details:', {
+      message: err.message,
+      status: err.status,
+      stack: err.stack
+    });
+    
+    const errorMsg = err.message || 'Gagal memuat dashboard';
+    const errorDetails = err.status ? ` (Status: ${err.status})` : '';
+    
     $('.admin-content').innerHTML = `
       <div class="alert alert-err">
         <h3>⚠️ Error</h3>
-        <p>${esc(errorMsg)}</p>
+        <p>${esc(errorMsg)}${esc(errorDetails)}</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--ink-2);">
+          Silakan coba refresh halaman atau login ulang.
+        </p>
         <p style="margin-top: 1rem;">
+          <button onclick="location.reload()" class="btn btn-ghost" style="margin-right: 0.5rem;">Refresh</button>
           <a href="/?redirect=/admin" class="btn btn-primary">Login Ulang</a>
         </p>
       </div>
