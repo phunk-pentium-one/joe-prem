@@ -57,10 +57,14 @@ function adminLayout(content, activeMenu = '') {
 async function pageAdminDashboard() {
   $('#admin-root').innerHTML = adminLayout('<div class="loading">Memuat...</div>', 'dashboard');
   try {
+    console.log('Fetching dashboard data...');
     const data = await API.get('/api/admin/dashboard');
+    console.log('Dashboard data received:', data);
+    
     if (!data.ok) {
       throw new Error(data.error || 'Gagal memuat dashboard');
     }
+    
     const kpi = data.kpi;
     $('#admin-title').textContent = 'Dashboard';
     $('.admin-content').innerHTML = `<div class="stats-grid">
@@ -73,7 +77,16 @@ async function pageAdminDashboard() {
     bindInternalLinks();
   } catch (err) {
     console.error('Dashboard error:', err);
-    $('.admin-content').innerHTML = `<div class="alert alert-err">⚠️ ${esc(err.message)}</div>`;
+    const errorMsg = err.message || 'Gagal memuat dashboard. Pastikan Anda sudah login sebagai admin.';
+    $('.admin-content').innerHTML = `
+      <div class="alert alert-err">
+        <h3>⚠️ Error</h3>
+        <p>${esc(errorMsg)}</p>
+        <p style="margin-top: 1rem;">
+          <a href="/?redirect=/admin" class="btn btn-primary">Login Ulang</a>
+        </p>
+      </div>
+    `;
   }
 }
 
